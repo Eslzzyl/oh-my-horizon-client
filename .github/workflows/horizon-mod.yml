@@ -112,7 +112,10 @@ jobs:
             exit 0
           fi
 
-          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name' 2>/dev/null || true)"
+          latest=""
+          if latest_response="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name' 2>/dev/null)"; then
+            latest="$latest_response"
+          fi
           if [ -z "$latest" ]; then
             echo "No release exists yet; publishing $TAG."
             echo "publish=true" >> "$GITHUB_OUTPUT"
