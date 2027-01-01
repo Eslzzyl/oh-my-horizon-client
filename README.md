@@ -94,6 +94,12 @@ rustup toolchain install 1.99.1 \
 
 The project uses Horizon SDK commit `b7fad5b4222906033b3a3621924169e9256b1eee`. The official CLI prepares it under `.horizon/sdk/`.
 
+## Releases
+
+The GitHub Actions workflow watches pushes to `main` and compares the version in `horizon-mod.toml` with the latest GitHub Release. It runs the full Wasm build only when the version is new, then creates the matching `v<version>` tag and uploads the `.hmod` package and its SHA-256 file.
+
+The current version is `0.1.0`. After the workflow is pushed, the first push to `main` publishes `v0.1.0` automatically. Future releases require only a version update in `horizon-mod.toml` and a push to `main`.
+
 ## Project metadata
 
 - ID: `oh_my_horizon_client`

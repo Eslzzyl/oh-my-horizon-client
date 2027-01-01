@@ -1,0 +1,207 @@
+name: Horizon mod
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HORIZON_REV: b7fad5b4222906033b3a3621924169e9256b1eee
+  RUST_VERSION: 1.99.1
+  MOD_ID: oh_my_horizon_client
+  MOD_NAME: Oh My Horizon Client
+
+concurrency:
+  group: horizon-mod-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: rust-src
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust builds and the Horizon SDK
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: oh-my-horizon-client-rust-1.99.1
+          add-job-id-key: false
+          cache-all-crates: true
+          cache-bin: true
+          cache-targets: true
+          cache-directories: .horizon/sdk
+          key: horizon-${{ env.HORIZON_REV }}
+
+      - name: Install cargo-horizon-mod
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v cargo-horizon-mod >/dev/null 2>&1; then
+            cargo install --locked \
+              --git https://github.com/horizon-rust/horizon \
+              --rev "$HORIZON_REV" \
+              cargo-horizon-mod
+          fi
+
+      - name: Test and check the mod
+        run: |
+          cargo test --lib
+          cargo horizon-mod check --uses
+
+  detect_release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.decision.outputs.publish }}
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Read the mod version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python3 - <<'PY'
+          import tomllib
+          
+          with open("horizon-mod.toml", "rb") as manifest:
+              version = tomllib.load(manifest)["version"]
+          print(version)
+          PY
+          )"
+          case "$version" in
+            ''|*[!0-9A-Za-z.+-]*)
+              echo "Invalid version: $version" >&2
+              exit 1
+              ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Decide whether to publish
+        id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists."
+            exit 0
+          fi
+
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name' 2>/dev/null || true)"
+          if [ -z "$latest" ]; then
+            echo "No release exists yet; publishing $TAG."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          python3 - "$VERSION" "$latest" <<'PY'
+          import re
+          import sys
+          
+          current, latest = sys.argv[1:]
+          pattern = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?$")
+          
+          def number(value):
+              match = pattern.fullmatch(value)
+              if match is None:
+                  raise SystemExit(f"Unsupported semantic version: {value}")
+              return tuple(map(int, match.groups()))
+          
+          if number(current) <= number(latest):
+              raise SystemExit(
+                  f"horizon-mod.toml version {current} is not newer than the latest release {latest}"
+              )
+          PY
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          echo "Publishing $TAG."
+
+  publish:
+    needs: detect_release
+    if: needs.detect_release.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: rust-src
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust builds and the Horizon SDK
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: oh-my-horizon-client-rust-1.99.1
+          add-job-id-key: false
+          cache-all-crates: true
+          cache-bin: true
+          cache-targets: true
+          cache-directories: .horizon/sdk
+          key: horizon-${{ env.HORIZON_REV }}
+
+      - name: Install cargo-horizon-mod
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v cargo-horizon-mod >/dev/null 2>&1; then
+            cargo install --locked \
+              --git https://github.com/horizon-rust/horizon \
+              --rev "$HORIZON_REV" \
+              cargo-horizon-mod
+          fi
+
+      - name: Build and verify the package
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --lib
+          cargo horizon-mod check --uses
+          cargo horizon-mod build --wasm
+          cargo horizon-mod check "target/horizon-mod/${MOD_ID}.hmod" --json
+
+          mkdir -p dist
+          asset="dist/${MOD_ID}-${{ needs.detect_release.outputs.version }}.hmod"
+          cp "target/horizon-mod/${MOD_ID}.hmod" "$asset"
+          sha256sum "$asset" | cut -d' ' -f1 > "$asset.sha256"
+          ls -lh dist
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.detect_release.outputs.tag }}
+          VERSION: ${{ needs.detect_release.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "$MOD_NAME $VERSION" \
+            --generate-notes
