@@ -5,5 +5,6 @@ pub mod flat_digger;
 pub mod freecam;
 pub mod movement;
 pub mod rapid_click;
+pub mod rendering;
 pub mod use_protection;
 pub mod waypoints;

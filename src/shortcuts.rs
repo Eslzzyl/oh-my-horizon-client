@@ -143,6 +143,30 @@ pub const BINDINGS: &[BindingSpec] = &[
         default: "",
         action: Action::Toggle("clicking.fast_right"),
     },
+    BindingSpec {
+        key: "keys.toggle_block_breaking_particles",
+        label: "oh_my_horizon_client.setting.rendering.disable_block_breaking_particles",
+        default: "",
+        action: Action::Toggle("rendering.disable_block_breaking_particles"),
+    },
+    BindingSpec {
+        key: "keys.toggle_dead_mobs",
+        label: "oh_my_horizon_client.setting.rendering.hide_dead_mobs",
+        default: "",
+        action: Action::Toggle("rendering.hide_dead_mobs"),
+    },
+    BindingSpec {
+        key: "keys.toggle_falling_blocks",
+        label: "oh_my_horizon_client.setting.rendering.hide_falling_blocks",
+        default: "",
+        action: Action::Toggle("rendering.hide_falling_blocks"),
+    },
+    BindingSpec {
+        key: "keys.toggle_particles",
+        label: "oh_my_horizon_client.setting.rendering.disable_particles",
+        default: "",
+        action: Action::Toggle("rendering.disable_particles"),
+    },
 ];
 
 static LEGACY: OnceLock<[Option<String>; 4]> = OnceLock::new();

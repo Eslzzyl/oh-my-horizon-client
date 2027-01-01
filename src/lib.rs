@@ -9,18 +9,19 @@ mod state;
 mod support;
 mod ui;
 
-use std::sync::{Mutex, OnceLock, RwLock, RwLockReadGuard};
+use std::sync::{Arc, Mutex, OnceLock, RwLock, RwLockReadGuard};
 
 use mod_api::{
     CameraPoseEvent, CameraType, CameraTypeCycleEvent, ClickInput, ClientChatReceivedEvent,
     ClientClickInputEvent, ClientHost, ClientLevelLoadEvent, ClientLevelUnloadEvent,
-    ClientMiningPredictEvent, ClientPlayerLoggingOutEvent, ClientTickPostEvent, ClientTickPreEvent,
-    CommandEvent, DataLoadContext, EntityOutlineEvent, Flow, Hooks, InputKeyEvent,
-    InteractionKeyMappingTriggeredEvent, KeyAction, KeyMappingPreEvent,
-    ModifyDefaultComponentsEvent, MouseButtonPostEvent, MovementInputV2Event, PlayerTurnEvent,
-    RegisterClientCommandsEvent, Registrar, RegistrationContext, RenderFramePreEvent,
-    RenderLevelStageEvent, ScreenCharTypedPreEvent, ScreenKeyPressedPreEvent,
-    ScreenKeyReleasedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseButtonReleasedPreEvent,
+    ClientMiningPredictEvent, ClientParticleAddedEvent, ClientPlayerLoggingOutEvent,
+    ClientTickPostEvent, ClientTickPreEvent, CommandEvent, DataLoadContext, EntityOutlineEvent,
+    Flow, Hooks, InputKeyEvent, InteractionKeyMappingTriggeredEvent, KeyAction, KeyMappingPreEvent,
+    LoopContext, ModifyDefaultComponentsEvent, MouseButtonPostEvent, MovementInputV2Event,
+    PlayerTurnEvent, RegisterClientCommandsEvent, Registrar, RegistrationContext,
+    RenderFramePreEvent, RenderLevelStageEvent, RenderLivingPreEvent, RenderNonLivingPreEvent,
+    ScreenCharTypedPreEvent, ScreenKeyPressedPreEvent, ScreenKeyReleasedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseButtonReleasedPreEvent,
     ScreenMouseDraggedPreEvent, ScreenMouseScrolledPreEvent, ScreenOpening, ScreenOpeningEvent,
     ScreenRenderPostEvent, ScreenRenderPreEvent, ScreenWidgetClickEvent, ScreenWidgetsEvent,
     SettingChangedEvent,
@@ -39,6 +40,7 @@ pub struct Mod {
     movement: Mutex<features::movement::Controller>,
     freecam: Mutex<features::freecam::Controller>,
     rapid_click: Mutex<features::rapid_click::Controller>,
+    rendering: Arc<features::rendering::Controller>,
     waypoints: Mutex<features::waypoints::Controller>,
 }
 
@@ -48,6 +50,7 @@ impl Mod {
             self.movement.lock().unwrap().reload(host);
             self.freecam.lock().unwrap().reload(host);
             self.rapid_click.lock().unwrap().reload(host);
+            self.rendering.reload(host);
             self.waypoints.lock().unwrap().reload(host);
         });
     }
@@ -57,6 +60,7 @@ impl Mod {
         self.movement.lock().unwrap().reload(host);
         self.freecam.lock().unwrap().reload(host);
         self.rapid_click.lock().unwrap().reload(host);
+        self.rendering.reload(host);
         self.waypoints.lock().unwrap().reload(host);
         *self
             .config
@@ -95,6 +99,7 @@ impl Mod {
 impl Hooks for Mod {
     fn register(&self, registrar: &mut dyn Registrar, context: &RegistrationContext) {
         config::register(registrar, context);
+        self.rendering.register(registrar, context);
     }
 
     fn modify_default_components(
@@ -151,6 +156,7 @@ impl Hooks for Mod {
         if changed {
             self.refresh_settings(host);
         }
+        self.rendering.frame(host);
     }
 
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
@@ -198,6 +204,26 @@ impl Hooks for Mod {
     fn entity_outline(&self, host: &dyn ClientHost, event: &mut EntityOutlineEvent<'_>) {
         self.ensure_settings(host);
         hooks::entity_render::outline(host, &self.config(host), event);
+    }
+
+    fn render_living_pre(&self, _: &dyn ClientHost, event: &mut RenderLivingPreEvent<'_>) -> Flow {
+        self.rendering.living(event.entity.death_time)
+    }
+
+    fn render_non_living_pre(
+        &self,
+        _: &dyn ClientHost,
+        event: &mut RenderNonLivingPreEvent<'_>,
+    ) -> Flow {
+        self.rendering.non_living(event.kind)
+    }
+
+    fn client_particle_added(
+        &self,
+        _: &dyn LoopContext,
+        _: &mut ClientParticleAddedEvent<'_>,
+    ) -> Flow {
+        self.rendering.particle()
     }
 
     fn input_key(&self, host: &mut dyn ClientHost, event: &mut InputKeyEvent<'_>) {

@@ -1,12 +1,12 @@
 id = "oh_my_horizon_client"
 name = "Oh My Horizon Client"
 version = "0.1.0"
-description = "Client-side safeguards, free camera, rapid clicking, Elytra utilities, entity outlines, and coordinate waypoints."
+description = "Client-side safeguards, free camera, rapid clicking, rendering controls, Elytra utilities, entity outlines, and coordinate waypoints."
 authors = ["Oh My Horizon Client contributors"]
 api = "0.2"
 side = "client"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "387ee4e1549f2951ebb3fc009fcd2fea59d997ec8f6b80d336496f28ea8574f6d5b746864b57881b37caca10ca3e3ad05bfdb6f2f6af8d00d078663383f22712"
+sha512 = "c5f165e95edfbfbcb172286fb569a8119b41898bd61628389ff1c50ec7284b22a4c820bbbd98081146fd272f2caf48d9b53b5a7b87ceb0e55250c5d8e1c449ec"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

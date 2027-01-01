@@ -102,5 +102,14 @@
   "oh_my_horizon_client.setting.clicking.fast_right": "快速右键点击",
   "oh_my_horizon_client.setting.clicking.fast_right.tooltip": "按住使用键时连续右键点击，保留物品冷却及本模组的交互保护。自由相机启用期间，两项快速点击均被屏蔽。",
   "oh_my_horizon_client.setting.clicking.right_count": "每 tick 右键点击次数",
-  "oh_my_horizon_client.setting.clicking.right_count.tooltip": "每个客户端 tick 的使用点击总数，范围 1 至 64，默认 2。游戏通常每秒运行 20 个 tick。松开使用键后立即停止自动点击。"
+  "oh_my_horizon_client.setting.clicking.right_count.tooltip": "每个客户端 tick 的使用点击总数，范围 1 至 64，默认 2。游戏通常每秒运行 20 个 tick。松开使用键后立即停止自动点击。",
+  "oh_my_horizon_client.setting.rendering": "渲染控制",
+  "oh_my_horizon_client.setting.rendering.disable_block_breaking_particles": "关闭方块破坏粒子",
+  "oh_my_horizon_client.setting.rendering.disable_block_breaking_particles.tooltip": "关闭内置方块挖掘过程与破坏瞬间的碎屑粒子，保留敲击声与破坏声。其他粒子遵循各自设置。",
+  "oh_my_horizon_client.setting.rendering.hide_dead_mobs": "隐藏死亡生物模型",
+  "oh_my_horizon_client.setting.rendering.hide_dead_mobs.tooltip": "隐藏生物和玩家死亡动画期间的模型，掉物、经验及实体清理照常处理。游戏仍绘制其阴影与燃烧效果；末影龙使用独立渲染路径。",
+  "oh_my_horizon_client.setting.rendering.hide_falling_blocks": "隐藏重力方块实体",
+  "oh_my_horizon_client.setting.rendering.hide_falling_blocks.tooltip": "隐藏沙子、沙砾、铁砧等 minecraft:falling_block 实体下坠时的模型、阴影及轮廓。物理、伤害及方块放置照常处理。",
+  "oh_my_horizon_client.setting.rendering.disable_particles": "关闭全部粒子",
+  "oh_my_horizon_client.setting.rendering.disable_particles.tooltip": "拦截新增常规粒子，逐帧清理现存粒子和发射器，涵盖振动信号、拾取动画与模组自定义粒子。界面开启或游戏暂停时也生效。关闭此项后可生成新粒子，已清理的粒子保持清除状态。"
 }

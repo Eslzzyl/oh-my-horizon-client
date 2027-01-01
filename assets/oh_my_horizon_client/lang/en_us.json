@@ -102,5 +102,14 @@
   "oh_my_horizon_client.setting.clicking.fast_right": "Fast right click",
   "oh_my_horizon_client.setting.clicking.fast_right.tooltip": "Repeat use clicks while the use control is held. Keeps item cooldowns and the mod's interaction protections. Free camera blocks both rapid-click features.",
   "oh_my_horizon_client.setting.clicking.right_count": "Right clicks per tick",
-  "oh_my_horizon_client.setting.clicking.right_count.tooltip": "Total use clicks per client tick, from 1 to 64; default 2. The game normally runs at 20 ticks per second. Releasing use stops synthetic clicks immediately."
+  "oh_my_horizon_client.setting.clicking.right_count.tooltip": "Total use clicks per client tick, from 1 to 64; default 2. The game normally runs at 20 ticks per second. Releasing use stops synthetic clicks immediately.",
+  "oh_my_horizon_client.setting.rendering": "Rendering controls",
+  "oh_my_horizon_client.setting.rendering.disable_block_breaking_particles": "Disable block-breaking particles",
+  "oh_my_horizon_client.setting.rendering.disable_block_breaking_particles.tooltip": "Suppress mining crumbs and block-break bursts for built-in blocks. Hit and break sounds stay enabled. Other particles follow their own settings.",
+  "oh_my_horizon_client.setting.rendering.hide_dead_mobs": "Hide dying creatures",
+  "oh_my_horizon_client.setting.rendering.hide_dead_mobs.tooltip": "Hide creature and player models during their death animation. Drops, experience and entity cleanup continue normally. The game still draws living-entity shadows and burning effects; the ender dragon uses a separate renderer.",
+  "oh_my_horizon_client.setting.rendering.hide_falling_blocks": "Hide falling-block entities",
+  "oh_my_horizon_client.setting.rendering.hide_falling_blocks.tooltip": "Hide sand, gravel, anvils and other minecraft:falling_block entities while they fall. Their shadows and outlines are hidden too. Physics, damage and block placement continue normally.",
+  "oh_my_horizon_client.setting.rendering.disable_particles": "Disable all particles",
+  "oh_my_horizon_client.setting.rendering.disable_particles.tooltip": "Block new ordinary particles and clear existing particles and emitters every frame, including vibration signals, pickup animations and mod-controlled particles. Applies while menus or pause are active. Turning this off allows new particles; cleared particles stay gone."
 }

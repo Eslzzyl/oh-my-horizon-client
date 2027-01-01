@@ -1,10 +1,12 @@
 # Oh My Horizon Client
 
-A client-side utility mod for Horizon, implemented as a Wasm mod against the official Horizon SDK. It combines OMMC-inspired client features with selected practical features ported from other client-side utility mods, including Tweakeroo-style free camera and rapid clicking.
+A client-side utility mod for Horizon, implemented as a Wasm mod against the official Horizon SDK.
 
 The mod runs on the client only. The server does not need to install it.
 
 ## Features
+
+Feature design draws on OMMC, with selected features ported from Tweakeroo and other client-side utility mods.
 
 ### Mining and interaction
 
@@ -22,6 +24,14 @@ The mod runs on the client only. The server does not need to install it.
 - Disabling free camera restores the original first- or third-person perspective. Dimension changes, respawn and disconnect disable it automatically. Menus, focus loss and pause stop camera movement.
 - Fast left click and fast right click have independent toggles and counts from 1 to 64 clicks per client tick, default 2. At the usual 20 ticks per second, the default requests 40 clicks per second while the corresponding control is held.
 - Rapid clicks follow normal attack/use processing, including mining and interaction protections, attack cooldowns and item cooldowns. Releasing the control stops synthetic clicks immediately. Menus, focus loss and free camera suspend rapid clicking.
+
+### Rendering controls
+
+- Disable mining crumbs and block-break bursts for built-in blocks while keeping hit and break sounds. Other mods' dynamically declared blocks require their own block-part attachment in the pinned SDK.
+- Hide creature and player models during the death animation. Drops, experience and entity cleanup continue normally. The game's living-entity shadows and burning effects remain; the ender dragon uses a separate renderer.
+- Hide falling-block entities such as sand, gravel and anvils, including their shadows and outlines. Physics, damage and eventual block placement continue normally.
+- Disable all particles by blocking new ordinary particles and clearing the particle engine every frame, including existing particles, emitters, vibration signals, pickup animations and mod-controlled particles. This also applies while menus or pause are active. Turning this off permits new particles; cleared particles stay cleared.
+- Each control is independent and disabled by default. The all-particles control also suppresses block debris; disabling it preserves the separate block-debris choice.
 
 ### Equipment and entity highlighting
 
@@ -46,7 +56,7 @@ Some planned features are not included because of limitations in the current Hor
 
 Open **Options → Mods → Oh My Horizon Client** to configure the mod. The interface provides English and Simplified Chinese translations.
 
-Waypoint display and chat-coordinate parsing are enabled by default. Mining protection, flat digging, explosion protection, water-bucket protection, automatic Elytra switching, entity highlighting, scaffolding protection, forced chat parsing, free camera, fast left click, and fast right click are disabled by default.
+Waypoint display and chat-coordinate parsing are enabled by default. Mining protection, flat digging, explosion protection, water-bucket protection, automatic Elytra switching, entity highlighting, scaffolding protection, forced chat parsing, free camera, fast left click, fast right click, and all rendering controls are disabled by default.
 
 The default protected-block list is:
 
@@ -68,7 +78,7 @@ Protected-block entries match case-sensitive IDs or localized-name substrings. E
 
 Open the hotkey editor from the mod configuration page or from **Options → Controls → Key Binds → OMHC Hotkeys**.
 
-Click a binding button, press the desired keys in order, and press `Escape` to finish recording. To record a mouse button, click the binding button with that mouse button while it is selected for recording. Pressing `Escape` before recording any input unbinds the action. Every row has a Reset button. The Feature Hotkeys page provides bindings for supported feature toggles, including free camera, fast left click and fast right click, and starts with those bindings unassigned.
+Click a binding button, press the desired keys in order, and press `Escape` to finish recording. To record a mouse button, click the binding button with that mouse button while it is selected for recording. Pressing `Escape` before recording any input unbinds the action. Every row has a Reset button. The Feature Hotkeys page provides bindings for supported feature toggles, including free camera, fast left click, fast right click and the four rendering controls, and starts with those bindings unassigned.
 
 Chords match the recorded order and do not trigger while extra keys are held. Hotkeys are inactive while a screen is open or the window is unfocused. Existing shortcut values are migrated automatically when the new storage is first used.
 
