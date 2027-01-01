@@ -56,10 +56,10 @@ jobs:
               cargo-horizon-mod
           fi
 
-      - name: Test and check the mod
+      - name: Fetch SDK, test, and check the mod
         run: |
-          cargo test --lib
           cargo horizon-mod check --uses
+          cargo test --lib
 
   detect_release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -186,8 +186,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cargo test --lib
           cargo horizon-mod check --uses
+          cargo test --lib
           cargo horizon-mod build --wasm
           cargo horizon-mod check "target/horizon-mod/${MOD_ID}.hmod" --json
 
