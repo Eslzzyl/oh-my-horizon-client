@@ -12,16 +12,18 @@ mod ui;
 use std::sync::{Mutex, OnceLock, RwLock, RwLockReadGuard};
 
 use mod_api::{
-    ClientChatReceivedEvent, ClientHost, ClientLevelLoadEvent, ClientLevelUnloadEvent,
-    ClientMiningPredictEvent, ClientPlayerLoggingOutEvent, ClientTickPreEvent, CommandEvent,
-    DataLoadContext, EntityOutlineEvent, Flow, Hooks, InputKeyEvent,
+    CameraPoseEvent, CameraType, CameraTypeCycleEvent, ClickInput, ClientChatReceivedEvent,
+    ClientClickInputEvent, ClientHost, ClientLevelLoadEvent, ClientLevelUnloadEvent,
+    ClientMiningPredictEvent, ClientPlayerLoggingOutEvent, ClientTickPostEvent, ClientTickPreEvent,
+    CommandEvent, DataLoadContext, EntityOutlineEvent, Flow, Hooks, InputKeyEvent,
     InteractionKeyMappingTriggeredEvent, KeyAction, KeyMappingPreEvent,
-    ModifyDefaultComponentsEvent, MouseButtonPostEvent, RegisterClientCommandsEvent, Registrar,
-    RegistrationContext, RenderFramePreEvent, RenderLevelStageEvent, ScreenCharTypedPreEvent,
-    ScreenKeyPressedPreEvent, ScreenKeyReleasedPreEvent, ScreenMouseButtonPressedPreEvent,
-    ScreenMouseButtonReleasedPreEvent, ScreenMouseDraggedPreEvent, ScreenMouseScrolledPreEvent,
-    ScreenOpening, ScreenOpeningEvent, ScreenRenderPostEvent, ScreenRenderPreEvent,
-    ScreenWidgetClickEvent, ScreenWidgetsEvent, SettingChangedEvent,
+    ModifyDefaultComponentsEvent, MouseButtonPostEvent, MovementInputV2Event, PlayerTurnEvent,
+    RegisterClientCommandsEvent, Registrar, RegistrationContext, RenderFramePreEvent,
+    RenderLevelStageEvent, ScreenCharTypedPreEvent, ScreenKeyPressedPreEvent,
+    ScreenKeyReleasedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseButtonReleasedPreEvent,
+    ScreenMouseDraggedPreEvent, ScreenMouseScrolledPreEvent, ScreenOpening, ScreenOpeningEvent,
+    ScreenRenderPostEvent, ScreenRenderPreEvent, ScreenWidgetClickEvent, ScreenWidgetsEvent,
+    SettingChangedEvent,
 };
 
 use config::Config;
@@ -35,6 +37,8 @@ pub struct Mod {
     shortcuts: Mutex<shortcuts::Shortcuts>,
     initialized: OnceLock<()>,
     movement: Mutex<features::movement::Controller>,
+    freecam: Mutex<features::freecam::Controller>,
+    rapid_click: Mutex<features::rapid_click::Controller>,
     waypoints: Mutex<features::waypoints::Controller>,
 }
 
@@ -42,6 +46,8 @@ impl Mod {
     fn ensure_settings(&self, host: &dyn ClientHost) {
         self.initialized.get_or_init(|| {
             self.movement.lock().unwrap().reload(host);
+            self.freecam.lock().unwrap().reload(host);
+            self.rapid_click.lock().unwrap().reload(host);
             self.waypoints.lock().unwrap().reload(host);
         });
     }
@@ -49,6 +55,8 @@ impl Mod {
     fn refresh_settings(&self, host: &dyn ClientHost) {
         self.ensure_settings(host);
         self.movement.lock().unwrap().reload(host);
+        self.freecam.lock().unwrap().reload(host);
+        self.rapid_click.lock().unwrap().reload(host);
         self.waypoints.lock().unwrap().reload(host);
         *self
             .config
@@ -109,6 +117,9 @@ impl Hooks for Mod {
         event: &mut ClientMiningPredictEvent,
     ) -> Flow {
         self.ensure_settings(host);
+        if self.freecam.lock().unwrap().active() {
+            return Flow::Cancel;
+        }
         if matches!(
             self.movement.lock().unwrap().predict_mining(host, event),
             Flow::Cancel
@@ -123,6 +134,10 @@ impl Hooks for Mod {
         host: &mut dyn ClientHost,
         event: &mut InteractionKeyMappingTriggeredEvent,
     ) -> Flow {
+        if self.freecam.lock().unwrap().active() {
+            event.swing_hand = false;
+            return Flow::Cancel;
+        }
         let config = self.config(host);
         hooks::interaction::triggered(host, &config, event)
     }
@@ -140,9 +155,44 @@ impl Hooks for Mod {
 
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         self.ensure_settings(host);
+        self.freecam.lock().unwrap().tick_pre(host);
         let config = self.config(host);
         let mut state = self.state.lock().unwrap();
         hooks::client_tick::tick(host, &config, &mut state.elytra);
+    }
+
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
+        self.freecam.lock().unwrap().tick_post(host);
+    }
+
+    fn movement_input_v2(&self, _: &dyn ClientHost, event: &mut MovementInputV2Event) {
+        self.freecam.lock().unwrap().movement_input(event);
+    }
+
+    fn player_turn(&self, _: &dyn ClientHost, event: &mut PlayerTurnEvent) -> Flow {
+        self.freecam.lock().unwrap().turn(event)
+    }
+
+    fn camera_pose(&self, _: &dyn ClientHost, event: &mut CameraPoseEvent<'_>) {
+        self.freecam.lock().unwrap().pose(event);
+    }
+
+    fn camera_type_cycle(&self, _: &mut dyn ClientHost, event: &mut CameraTypeCycleEvent<'_>) {
+        if self.freecam.lock().unwrap().active() {
+            *event.next = CameraType::ThirdPersonBack;
+        }
+    }
+
+    fn client_click_input(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ClientClickInputEvent,
+    ) -> Option<ClickInput> {
+        self.ensure_settings(host);
+        if let Some(input) = self.freecam.lock().unwrap().click_input(event.vanilla) {
+            return Some(input);
+        }
+        self.rapid_click.lock().unwrap().input(host, event)
     }
 
     fn entity_outline(&self, host: &dyn ClientHost, event: &mut EntityOutlineEvent<'_>) {
@@ -362,23 +412,26 @@ impl Hooks for Mod {
         ui.input(host, |w| w.char_typed(host, event.c))
     }
 
-    fn client_level_load(&self, _: &mut dyn ClientHost, event: &mut ClientLevelLoadEvent<'_>) {
+    fn client_level_load(&self, host: &mut dyn ClientHost, event: &mut ClientLevelLoadEvent<'_>) {
+        self.freecam.lock().unwrap().reset(host);
         self.waypoints
             .lock()
             .unwrap()
             .change_dimension(event.dimension);
     }
 
-    fn client_level_unload(&self, _: &mut dyn ClientHost, _: &mut ClientLevelUnloadEvent<'_>) {
+    fn client_level_unload(&self, host: &mut dyn ClientHost, _: &mut ClientLevelUnloadEvent<'_>) {
+        self.freecam.lock().unwrap().reset(host);
         *self.state.lock().unwrap() = State::default();
         *self.ui.lock().unwrap() = ui::Ui::default();
     }
 
     fn client_player_logging_out(
         &self,
-        _: &mut dyn ClientHost,
+        host: &mut dyn ClientHost,
         _: &mut ClientPlayerLoggingOutEvent,
     ) {
+        self.freecam.lock().unwrap().reset(host);
         self.waypoints.lock().unwrap().unload();
         self.shortcuts.lock().unwrap().clear_pressed();
     }

@@ -164,6 +164,8 @@ fn definitions() -> Vec<SettingSpec> {
         toggle("highlight.named"),
     ];
     specs.extend(crate::features::movement::Controller::definitions());
+    specs.extend(crate::features::freecam::Controller::definitions());
+    specs.extend(crate::features::rapid_click::Controller::definitions());
     specs.extend(crate::features::waypoints::definitions());
     specs
 }

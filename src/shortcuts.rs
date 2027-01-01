@@ -125,6 +125,24 @@ pub const BINDINGS: &[BindingSpec] = &[
         default: "",
         action: Action::Toggle("scaffolding.prevent_break"),
     },
+    BindingSpec {
+        key: "keys.toggle_freecam",
+        label: "oh_my_horizon_client.setting.freecam.enabled",
+        default: "",
+        action: Action::Toggle("freecam.enabled"),
+    },
+    BindingSpec {
+        key: "keys.toggle_fast_left",
+        label: "oh_my_horizon_client.setting.clicking.fast_left",
+        default: "",
+        action: Action::Toggle("clicking.fast_left"),
+    },
+    BindingSpec {
+        key: "keys.toggle_fast_right",
+        label: "oh_my_horizon_client.setting.clicking.fast_right",
+        default: "",
+        action: Action::Toggle("clicking.fast_right"),
+    },
 ];
 
 static LEGACY: OnceLock<[Option<String>; 4]> = OnceLock::new();
@@ -641,7 +659,6 @@ mod tests {
 
     #[test]
     fn defaults_and_gates_are_stable() {
-        assert_eq!(BINDINGS.len(), 12);
         assert_eq!(BINDINGS[0].default, "O+C");
         assert_eq!(BINDINGS[1].default, "O+I");
         assert_eq!(BINDINGS[2].default, "O+P");

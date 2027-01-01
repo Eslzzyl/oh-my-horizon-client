@@ -88,5 +88,19 @@
   "oh_my_horizon_client.setting.scaffolding.prevent_break": "禁止破坏脚手架",
   "oh_my_horizon_client.setting.scaffolding.prevent_break.tooltip": "保护脚手架，包含瞬间挖掘与持续挖掘。主手物品匹配允许列表时可挖掘，默认允许空手与手持脚手架。",
   "oh_my_horizon_client.setting.scaffolding.break_allowlist": "允许破坏脚手架的物品",
-  "oh_my_horizon_client.setting.scaffolding.break_allowlist.tooltip": "每行填写主手物品的 ID 或本地化名称片段，另支持 * 与 ? ID 通配模式。默认值为 minecraft:air 与 minecraft:scaffolding，最多 64 行。"
+  "oh_my_horizon_client.setting.scaffolding.break_allowlist.tooltip": "每行填写主手物品的 ID 或本地化名称片段，另支持 * 与 ? ID 通配模式。默认值为 minecraft:air 与 minecraft:scaffolding，最多 64 行。",
+  "oh_my_horizon_client.setting.freecam": "自由相机",
+  "oh_my_horizon_client.setting.freecam.enabled": "启用自由相机",
+  "oh_my_horizon_client.setting.freecam.enabled.tooltip": "使用移动、跳跃、潜行和疾跑按键控制相机，可穿过方块。屏蔽玩家移动、转向与交互输入。切换维度、重生或断开连接时关闭，并恢复原视角。",
+  "oh_my_horizon_client.setting.freecam.speed": "相机速度（方块／tick）",
+  "oh_my_horizon_client.setting.freecam.speed.tooltip": "每 tick 移动 0.05 至 8 个方块，默认 1。按住疾跑键时速度为 3 倍。相机显示玩家周围已加载的区块。",
+  "oh_my_horizon_client.setting.clicking": "快速点击",
+  "oh_my_horizon_client.setting.clicking.fast_left": "快速左键点击",
+  "oh_my_horizon_client.setting.clicking.fast_left.tooltip": "按住攻击键时连续左键点击，保留游戏原有冷却、持续挖掘及本模组的挖掘与交互保护。",
+  "oh_my_horizon_client.setting.clicking.left_count": "每 tick 左键点击次数",
+  "oh_my_horizon_client.setting.clicking.left_count.tooltip": "每个客户端 tick 的攻击点击总数，范围 1 至 64，默认 2。游戏通常每秒运行 20 个 tick。松开攻击键后立即停止自动点击。",
+  "oh_my_horizon_client.setting.clicking.fast_right": "快速右键点击",
+  "oh_my_horizon_client.setting.clicking.fast_right.tooltip": "按住使用键时连续右键点击，保留物品冷却及本模组的交互保护。自由相机启用期间，两项快速点击均被屏蔽。",
+  "oh_my_horizon_client.setting.clicking.right_count": "每 tick 右键点击次数",
+  "oh_my_horizon_client.setting.clicking.right_count.tooltip": "每个客户端 tick 的使用点击总数，范围 1 至 64，默认 2。游戏通常每秒运行 20 个 tick。松开使用键后立即停止自动点击。"
 }

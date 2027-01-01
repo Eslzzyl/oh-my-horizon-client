@@ -88,5 +88,19 @@
   "oh_my_horizon_client.setting.scaffolding.prevent_break": "Prevent breaking scaffolding",
   "oh_my_horizon_client.setting.scaffolding.prevent_break.tooltip": "Protect scaffolding from instant and held mining. The main-hand item must match the allowlist. Empty hand and scaffolding are permitted by default.",
   "oh_my_horizon_client.setting.scaffolding.break_allowlist": "Items permitting scaffold mining",
-  "oh_my_horizon_client.setting.scaffolding.break_allowlist.tooltip": "Main-hand item ID or localized-name substrings, one per row. Supports wildcard ID patterns with * and ?. Defaults: minecraft:air and minecraft:scaffolding. Up to 64 rows."
+  "oh_my_horizon_client.setting.scaffolding.break_allowlist.tooltip": "Main-hand item ID or localized-name substrings, one per row. Supports wildcard ID patterns with * and ?. Defaults: minecraft:air and minecraft:scaffolding. Up to 64 rows.",
+  "oh_my_horizon_client.setting.freecam": "Free camera",
+  "oh_my_horizon_client.setting.freecam.enabled": "Enable free camera",
+  "oh_my_horizon_client.setting.freecam.enabled.tooltip": "Fly the camera through blocks with your movement, jump, sneak and sprint controls. Player movement, turning and interactions are blocked. Closes on dimension changes, respawn or disconnect; restores your original perspective.",
+  "oh_my_horizon_client.setting.freecam.speed": "Camera speed (blocks per tick)",
+  "oh_my_horizon_client.setting.freecam.speed.tooltip": "Flight speed from 0.05 to 8 blocks per tick, default 1. Holding sprint triples the speed. The camera shows the chunks already loaded around your player.",
+  "oh_my_horizon_client.setting.clicking": "Rapid clicking",
+  "oh_my_horizon_client.setting.clicking.fast_left": "Fast left click",
+  "oh_my_horizon_client.setting.clicking.fast_left.tooltip": "Repeat attack clicks while the attack control is held. Keeps normal cooldowns, held mining and the mod's mining and interaction protections.",
+  "oh_my_horizon_client.setting.clicking.left_count": "Left clicks per tick",
+  "oh_my_horizon_client.setting.clicking.left_count.tooltip": "Total attack clicks per client tick, from 1 to 64; default 2. The game normally runs at 20 ticks per second. Releasing attack stops synthetic clicks immediately.",
+  "oh_my_horizon_client.setting.clicking.fast_right": "Fast right click",
+  "oh_my_horizon_client.setting.clicking.fast_right.tooltip": "Repeat use clicks while the use control is held. Keeps item cooldowns and the mod's interaction protections. Free camera blocks both rapid-click features.",
+  "oh_my_horizon_client.setting.clicking.right_count": "Right clicks per tick",
+  "oh_my_horizon_client.setting.clicking.right_count.tooltip": "Total use clicks per client tick, from 1 to 64; default 2. The game normally runs at 20 ticks per second. Releasing use stops synthetic clicks immediately."
 }
