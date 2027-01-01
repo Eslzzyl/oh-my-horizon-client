@@ -42,11 +42,16 @@ jobs:
           cache-all-crates: true
           cache-bin: true
           cache-targets: true
-          cache-directories: .horizon/sdk
+          cache-on-failure: true
+          cache-directories: |
+            .horizon/sdk
+            ${{ runner.temp }}/cargo-horizon-cli-target
           key: horizon-${{ env.HORIZON_REV }}
 
       - name: Install cargo-horizon-mod
         shell: bash
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/cargo-horizon-cli-target
         run: |
           set -euo pipefail
           if ! command -v cargo-horizon-mod >/dev/null 2>&1; then
@@ -168,11 +173,16 @@ jobs:
           cache-all-crates: true
           cache-bin: true
           cache-targets: true
-          cache-directories: .horizon/sdk
+          cache-on-failure: true
+          cache-directories: |
+            .horizon/sdk
+            ${{ runner.temp }}/cargo-horizon-cli-target
           key: horizon-${{ env.HORIZON_REV }}
 
       - name: Install cargo-horizon-mod
         shell: bash
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/cargo-horizon-cli-target
         run: |
           set -euo pipefail
           if ! command -v cargo-horizon-mod >/dev/null 2>&1; then
