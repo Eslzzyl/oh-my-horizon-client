@@ -1,0 +1,20 @@
+[package]
+name = "mod-oh_my_horizon_client"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99.1"
+description = "Client-side quality-of-life utilities for Horizon"
+publish = false
+
+[dependencies]
+# The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command (the
+# launcher builds against its own copy of the same build). Any other registry dependency must be
+# pinned with `horizon-launcher native-lock .` before building.
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+
+[dev-dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features = ["testing"] }
+
+# The SDK build this mod is made for: `cargo horizon-mod update` moves it.
+[package.metadata.horizon]
+sdk = "b7fad5b4222906033b3a3621924169e9256b1eee"

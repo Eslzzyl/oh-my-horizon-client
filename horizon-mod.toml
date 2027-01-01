@@ -1,0 +1,12 @@
+id = "oh_my_horizon_client"
+name = "Oh My Horizon Client"
+version = "0.1.0"
+description = "Client-side mining safeguards, interaction protection, Elytra utilities, and entity outlines."
+authors = ["Oh My Horizon Client contributors"]
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "f37382636deeb445aa9812a0de224876f886c15e9ff969509598614921eb176c7322cd96345bba3987db3128690008b5dda84b13c3a70d9657922bc61bd0b537"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
