@@ -1,17 +1,18 @@
-use std::{
-    collections::HashSet,
-    sync::{
-        Arc,
-        atomic::{AtomicU8, Ordering},
-    },
+use std::sync::{
+    Arc,
+    atomic::{AtomicU8, Ordering},
 };
 
 use mod_api::{
     AddDestroyEffectsEvent, AddHitEffectsEvent, BlockPart, ClientHost, Flow, Registrar,
-    RegistrationContext, SettingSpec,
+    RegistrationContext, RegistrationReadError, SettingSpec,
 };
 
 const PREFIX: &str = "oh_my_horizon_client.setting";
+// The pinned 26.4.1 SDK's Wasm registration context does not receive registry data.
+// This list comes from that game's generated registries.json, minecraft:block entries.
+const BUILTIN_BLOCKS_VERSION: &str = "26.4.1";
+const BUILTIN_BLOCKS: &str = include_str!("vanilla_blocks_26_4_1.txt");
 const BLOCK_PARTICLES: u8 = 1;
 const DEAD_MOBS: u8 = 2;
 const FALLING_BLOCKS: u8 = 4;
@@ -48,16 +49,28 @@ impl Controller {
         registrar: &mut dyn Registrar,
         context: &RegistrationContext,
     ) {
-        let blocks = context
-            .registry("minecraft:block")
-            .expect("the built-in block registry is available during registration");
-        let part: Arc<dyn BlockPart> = self.clone();
-        let mut registered = HashSet::new();
-        for id in blocks.iter() {
-            if registered.insert(id.as_str()) {
-                let key = registrar.block_key(id);
-                registrar.attach_block_part(key, std::any::type_name::<Self>(), part.clone());
+        match context.registry("minecraft:block") {
+            Ok(blocks) => self.register_blocks(registrar, blocks.iter().map(String::as_str)),
+            Err(RegistrationReadError::Unavailable)
+                if context.game_version() == BUILTIN_BLOCKS_VERSION =>
+            {
+                self.register_blocks(registrar, BUILTIN_BLOCKS.lines());
             }
+            Err(error) => context.refuse(&format!(
+                "Cannot register block particle controls: {error}; the bundled block list targets Minecraft {BUILTIN_BLOCKS_VERSION}"
+            )),
+        }
+    }
+
+    fn register_blocks<'a>(
+        self: &Arc<Self>,
+        registrar: &mut dyn Registrar,
+        blocks: impl Iterator<Item = &'a str>,
+    ) {
+        let part: Arc<dyn BlockPart> = self.clone();
+        for id in blocks {
+            let key = registrar.block_key(id);
+            registrar.attach_block_part(key, std::any::type_name::<Self>(), part.clone());
         }
     }
 
@@ -167,6 +180,49 @@ mod tests {
 
     fn material() -> Option<(String, u32)> {
         Some(("block/stone".into(), 0x123456))
+    }
+
+    #[test]
+    fn bundled_block_registry_registers_all_builtin_blocks_without_a_snapshot() {
+        let blocks: Vec<_> = BUILTIN_BLOCKS.lines().collect();
+        assert_eq!(blocks.len(), 1311);
+        assert!(blocks.windows(2).all(|pair| pair[0] < pair[1]));
+        for id in ["minecraft:air", "minecraft:stone", "minecraft:oak_log"] {
+            assert!(blocks.binary_search(&id).is_ok());
+        }
+
+        struct RegisterBlocks;
+        #[mod_api::__subscriptions]
+        impl mod_api::Hooks for RegisterBlocks {
+            fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
+                // Recreate the Wasm wire context: runtime metadata crosses, registry data does not.
+                let mut writer = mod_api::wire::Writer::new();
+                writer.put(&None::<mod_api::InstanceDirectory>);
+                writer.put(&Some(mod_api::RuntimeEnvironment::new(
+                    mod_api::Dist::Client,
+                    BUILTIN_BLOCKS_VERSION.into(),
+                    "test".into(),
+                    false,
+                )));
+                writer.put(&None::<Arc<dyn mod_api::StartupScreen>>);
+                let context: RegistrationContext =
+                    mod_api::wire::Reader::new(writer.bytes()).take().unwrap();
+                assert_eq!(
+                    context.registry("minecraft:block"),
+                    Err(RegistrationReadError::Unavailable)
+                );
+                Arc::new(Controller::default()).register(registrar, &context);
+            }
+        }
+        let mods = || {
+            vec![mod_api::ModEntry::new(
+                "block_filter",
+                Box::new(RegisterBlocks),
+            )]
+        };
+        mod_api::testing::with_mods(mods().into(), || {
+            mod_api::__private::part_tests::install_parts_fixture(&mods()).unwrap();
+        });
     }
 
     #[test]

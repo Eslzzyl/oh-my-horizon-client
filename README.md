@@ -114,7 +114,7 @@ rustup toolchain install 1.99.1 \
   --target wasm32-unknown-unknown
 ```
 
-The project uses Horizon SDK commit `b7fad5b4222906033b3a3621924169e9256b1eee`. The official CLI prepares it under `.horizon/sdk/`.
+The project uses Horizon SDK commit `b7fad5b4222906033b3a3621924169e9256b1eee`. The official CLI prepares it under `.horizon/sdk/`. For Wasm registration, `src/features/vanilla_blocks_26_4_1.txt` contains the Minecraft 26.4.1 built-in block IDs from `registries.json`; update it when changing the target game version.
 
 ## Releases
 
