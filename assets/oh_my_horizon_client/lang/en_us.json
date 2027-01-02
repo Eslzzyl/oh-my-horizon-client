@@ -1,4 +1,9 @@
 {
+  "oh_my_horizon_client.setting.fishing": "Fishing",
+  "oh_my_horizon_client.setting.fishing.enabled": "Automatic fishing",
+  "oh_my_horizon_client.setting.fishing.enabled.tooltip": "Cast the fishing rod manually to begin. Reel in when a fish bites and cast again after the configured delay.",
+  "oh_my_horizon_client.setting.fishing.recast_delay": "Recast delay (seconds)",
+  "oh_my_horizon_client.setting.fishing.recast_delay.tooltip": "Delay after reeling in before recasting, from 0 to 10 seconds; default 1 second.",
   "oh_my_horizon_client.setting.mining": "Mining",
   "oh_my_horizon_client.setting.interaction": "Interaction protection",
   "oh_my_horizon_client.setting.equipment": "Elytra and armor",

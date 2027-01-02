@@ -39,6 +39,7 @@ pub struct Mod {
     initialized: OnceLock<()>,
     movement: Mutex<features::movement::Controller>,
     freecam: Mutex<features::freecam::Controller>,
+    auto_fish: Mutex<features::auto_fish::Controller>,
     rapid_click: Mutex<features::rapid_click::Controller>,
     rendering: Arc<features::rendering::Controller>,
     waypoints: Mutex<features::waypoints::Controller>,
@@ -49,6 +50,7 @@ impl Mod {
         self.initialized.get_or_init(|| {
             self.movement.lock().unwrap().reload(host);
             self.freecam.lock().unwrap().reload(host);
+            self.auto_fish.lock().unwrap().reload(host);
             self.rapid_click.lock().unwrap().reload(host);
             self.rendering.reload(host);
             self.waypoints.lock().unwrap().reload(host);
@@ -59,6 +61,7 @@ impl Mod {
         self.ensure_settings(host);
         self.movement.lock().unwrap().reload(host);
         self.freecam.lock().unwrap().reload(host);
+        self.auto_fish.lock().unwrap().reload(host);
         self.rapid_click.lock().unwrap().reload(host);
         self.rendering.reload(host);
         self.waypoints.lock().unwrap().reload(host);
@@ -162,6 +165,11 @@ impl Hooks for Mod {
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         self.ensure_settings(host);
         self.freecam.lock().unwrap().tick_pre(host);
+        if self.freecam.lock().unwrap().active() {
+            self.auto_fish.lock().unwrap().reset();
+        } else {
+            self.auto_fish.lock().unwrap().eligible(host);
+        }
         let config = self.config(host);
         let mut state = self.state.lock().unwrap();
         hooks::client_tick::tick(host, &config, &mut state.elytra);
@@ -196,9 +204,17 @@ impl Hooks for Mod {
     ) -> Option<ClickInput> {
         self.ensure_settings(host);
         if let Some(input) = self.freecam.lock().unwrap().click_input(event.vanilla) {
+            self.auto_fish.lock().unwrap().reset();
             return Some(input);
         }
-        self.rapid_click.lock().unwrap().input(host, event)
+        let rapid = self.rapid_click.lock().unwrap().input(host, event);
+        let mut input = rapid.unwrap_or(event.vanilla);
+        let fishing = self
+            .auto_fish
+            .lock()
+            .unwrap()
+            .input(host, event, &mut input);
+        if fishing { Some(input) } else { rapid }
     }
 
     fn entity_outline(&self, host: &dyn ClientHost, event: &mut EntityOutlineEvent<'_>) {
@@ -440,6 +456,7 @@ impl Hooks for Mod {
 
     fn client_level_load(&self, host: &mut dyn ClientHost, event: &mut ClientLevelLoadEvent<'_>) {
         self.freecam.lock().unwrap().reset(host);
+        self.auto_fish.lock().unwrap().reset();
         self.waypoints
             .lock()
             .unwrap()
@@ -448,6 +465,7 @@ impl Hooks for Mod {
 
     fn client_level_unload(&self, host: &mut dyn ClientHost, _: &mut ClientLevelUnloadEvent<'_>) {
         self.freecam.lock().unwrap().reset(host);
+        self.auto_fish.lock().unwrap().reset();
         *self.state.lock().unwrap() = State::default();
         *self.ui.lock().unwrap() = ui::Ui::default();
     }
@@ -459,6 +477,7 @@ impl Hooks for Mod {
     ) {
         self.freecam.lock().unwrap().reset(host);
         self.waypoints.lock().unwrap().unload();
+        self.auto_fish.lock().unwrap().reset();
         self.shortcuts.lock().unwrap().clear_pressed();
     }
 }

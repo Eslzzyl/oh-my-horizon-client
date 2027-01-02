@@ -52,11 +52,15 @@ Feature design draws on OMMC, with selected features ported from Tweakeroo and o
 
 Some planned features are not included because of limitations in the current Horizon SDK.
 
+### Automatic fishing
+
+Enable automatic fishing and cast a fishing rod manually to start. The mod reels in when the float reports a bite, then casts again after the configured delay (default 1 second, adjustable from 0 to 10 seconds). The main hand must hold a fishing rod. Switching items, opening a screen, losing focus, or enabling free camera stops the current cycle; cast manually to start again. The server must synchronize the float's bite state.
+
 ## Configuration
 
 Open **Options → Mods → Oh My Horizon Client** to configure the mod. The interface provides English and Simplified Chinese translations.
 
-Waypoint display and chat-coordinate parsing are enabled by default. Mining protection, flat digging, explosion protection, water-bucket protection, automatic Elytra switching, entity highlighting, scaffolding protection, forced chat parsing, free camera, fast left click, fast right click, and all rendering controls are disabled by default.
+Waypoint display and chat-coordinate parsing are enabled by default. Automatic fishing, mining protection, flat digging, explosion protection, water-bucket protection, automatic Elytra switching, entity highlighting, scaffolding protection, forced chat parsing, free camera, fast left click, fast right click, and all rendering controls are disabled by default.
 
 The default protected-block list is:
 
@@ -78,7 +82,7 @@ Protected-block entries match case-sensitive IDs or localized-name substrings. E
 
 Open the hotkey editor from the mod configuration page or from **Options → Controls → Key Binds → OMHC Hotkeys**.
 
-Click a binding button, press the desired keys in order, and press `Escape` to finish recording. To record a mouse button, click the binding button with that mouse button while it is selected for recording. Pressing `Escape` before recording any input unbinds the action. Every row has a Reset button. The Feature Hotkeys page provides bindings for supported feature toggles, including free camera, fast left click, fast right click and the four rendering controls, and starts with those bindings unassigned.
+Click a binding button, press the desired keys in order, and press `Escape` to finish recording. To record a mouse button, click the binding button with that mouse button while it is selected for recording. Pressing `Escape` before recording any input unbinds the action. Every row has a Reset button. The Feature Hotkeys page provides bindings for supported feature toggles, including automatic fishing, free camera, fast left click, fast right click and the four rendering controls, and starts with those bindings unassigned.
 
 Chords match the recorded order and do not trigger while extra keys are held. Hotkeys are inactive while a screen is open or the window is unfocused. Existing shortcut values are migrated automatically when the new storage is first used.
 

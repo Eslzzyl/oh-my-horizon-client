@@ -132,6 +132,12 @@ pub const BINDINGS: &[BindingSpec] = &[
         action: Action::Toggle("freecam.enabled"),
     },
     BindingSpec {
+        key: "keys.toggle_auto_fish",
+        label: "oh_my_horizon_client.setting.fishing.enabled",
+        default: "",
+        action: Action::Toggle("fishing.enabled"),
+    },
+    BindingSpec {
         key: "keys.toggle_fast_left",
         label: "oh_my_horizon_client.setting.clicking.fast_left",
         default: "",

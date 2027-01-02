@@ -163,6 +163,7 @@ fn definitions() -> Vec<SettingSpec> {
             .tooltip(label("highlight.color.tooltip")),
         toggle("highlight.named"),
     ];
+    specs.extend(crate::features::auto_fish::Controller::definitions());
     specs.extend(crate::features::movement::Controller::definitions());
     specs.extend(crate::features::freecam::Controller::definitions());
     specs.extend(crate::features::rapid_click::Controller::definitions());

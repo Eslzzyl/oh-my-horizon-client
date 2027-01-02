@@ -1,4 +1,9 @@
 {
+  "oh_my_horizon_client.setting.fishing": "钓鱼",
+  "oh_my_horizon_client.setting.fishing.enabled": "自动钓鱼",
+  "oh_my_horizon_client.setting.fishing.enabled.tooltip": "手动抛竿开始钓鱼。鱼咬钩后自动收竿，并在设定的延迟后再次抛竿。",
+  "oh_my_horizon_client.setting.fishing.recast_delay": "再次抛竿延迟（秒）",
+  "oh_my_horizon_client.setting.fishing.recast_delay.tooltip": "收竿后等待多久再次抛竿，范围 0 至 10 秒，默认 1 秒。",
   "oh_my_horizon_client.setting.mining": "挖掘",
   "oh_my_horizon_client.setting.interaction": "交互保护",
   "oh_my_horizon_client.setting.equipment": "鞘翅与胸甲",

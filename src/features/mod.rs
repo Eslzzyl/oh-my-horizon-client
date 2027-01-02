@@ -1,3 +1,4 @@
+pub mod auto_fish;
 pub mod auto_switch_elytra;
 pub mod break_protection;
 pub mod entity_highlight;
